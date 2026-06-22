@@ -1,0 +1,266 @@
+# Default configuration file.
+# Keep this file as the single main configuration, and prefer CLI overrides for setting changes.
+experiment:
+  name: baseline # This name is appended to the timestamped output directory.
+  output_root: outputs # All training artifacts are written under this folder.
+
+data:
+  data_dir: data/FangKuai_01 # Raw data directory
+  cache_dir: cache/0617 # Processed data cache directory, used as the output directory for preprocessing and the input directory for training.
+
+visualization:
+  enabled: true
+
+evaluation:
+  save_test_predictions: true
+
+preprocessing:
+  enabled: false
+  clipping:
+    non_negative_var_names:
+      - Boiler pressure
+      - Feedback value of combustion load
+      - Instantaneous steam flow rate
+      - Instantaneous flow rate of natural gas
+      - Natural gas intake pressure
+      - Fan frequency
+      - Gas servo opening
+      - Air servo opening
+      - Air humidity
+      - Air pressure
+      - CO
+      - CO2
+      - NOx
+      - O2
+    outlier_clip_ranges:
+      NOx:
+        upper: 50.0
+      CO:
+        upper: 100.0
+      CO2:
+        upper: 10.0
+  segment_filter:
+    min_rows: 500
+    startup_rows_to_remove: 60
+  unstable_filter:
+    targets:
+      NOx: 1.5
+  extreme_value_filter:
+    targets:
+      NOx: 75.0
+  interpolation:
+    method: linear
+  split:
+    time_interval_threshold: 30
+    max_segment_length: 5000
+  denoise:
+    target_var_names:
+      - Boiler pressure
+      - Boiler water temperature
+      - Natural gas intake pressure
+      - Natural gas inlet temperature
+      - CO
+      - CO2
+      - NOx
+      - O2
+      - Flue gas temperature
+      - Air temperature
+      - Air humidity
+      - Air pressure
+    wavelet: db4
+    level: 3
+    threshold_mode: soft
+    threshold_method: visu
+    wavelet_mode: periodization
+  smooth:
+    target_var_names:
+      - Boiler pressure
+      - Boiler water temperature
+      - Natural gas intake pressure
+      - Natural gas inlet temperature
+      - Air temperature
+      - Air humidity
+      - Air pressure
+      - CO2
+      - NOx
+    method: gaussian
+    window_size: 31
+    alpha: 0.3
+    sigma: 5.0
+
+training:
+  seed: 42
+  regression:
+    enabled: false
+    loss: l2
+    target_var_names:
+      - NOx
+      - O2
+      - CO
+      - CO2
+      - Flue gas temperature
+  classification:
+    enabled: false
+    target_var_name: NOx
+    threshold: 30.0
+    loss:
+      auto_pos_weight: true
+      pos_weight:
+  splitter:
+    num_folds: 10
+    shuffle_segments: true
+  trainer:
+    batch_size: 256
+    num_workers: 0
+    num_epochs: 50
+    device: cuda
+    log_interval: 100
+    save_interval: 10
+    early_stopping_patience: 5
+    early_stopping_min_delta: 0.0
+    early_stopping_min_epochs: 3
+    restore_best_model: true
+    resume_checkpoint:
+  optimizer:
+    learning_rate: 0.00005
+    weight_decay: 0.0
+  scheduler:
+    enabled: true
+    step_size: 10
+    gamma: 0.7
+  input_var_names:
+    - Boiler pressure
+    - Boiler water temperature
+    - Feedback value of combustion load
+    - Instantaneous steam flow rate
+    - Instantaneous flow rate of natural gas
+    - Natural gas intake pressure
+    - Natural gas inlet temperature
+    - Fan frequency
+    - Gas servo opening
+    - Air servo opening
+    - Air temperature
+    - Air humidity
+    - Air pressure
+
+model:
+  # Supported models: cnn, lstm, tcn, cnn_lstm, mlp, linear, ridge, lasso, elasticnet, svr, random_forest, xgboost
+  # Model names are strict and must exactly match one of the canonical names above.
+  # Keep one default parameter block for every supported model under registry.
+  name: cnn_lstm
+  input_len: 60
+  pred_len: 1
+  pool_size: 10 # This is only for classical sklearn based models to reduce dimensionality, and is ignored by deep learning models.
+  registry:
+    cnn:
+      channels: [64, 128, 64]
+      kernel_size: 3
+      groups: 1
+      dropout: 0.2
+    lstm:
+      hidden_size: 128
+      num_layers: 2
+      dropout: 0.2
+    tcn:
+      channels: [64, 128, 64]
+      kernel_size: 3
+      groups: 1
+      dropout: 0.2
+    cnn_lstm:
+      conv_channels: [128, 128]
+      kernel_size: 3
+      groups: 1
+      lstm_hidden_size: 64
+      lstm_num_layers: 1
+      dropout: 0.2
+      bidirectional: true
+    mlp:
+      hidden_dims: [64, 128, 64]
+      dropout: 0.2
+    linear:
+      fit_intercept: true
+    ridge:
+      alpha: 1.0
+      fit_intercept: true
+      tol: 0.0001
+    lasso:
+      alpha: 0.001
+      fit_intercept: true
+      max_iter: 10000
+      tol: 0.0001
+    elasticnet:
+      alpha: 0.001
+      l1_ratio: 0.5
+      fit_intercept: true
+      max_iter: 10000
+      tol: 0.0001
+    svr:
+      kernel: linear
+      degree: 3
+      gamma: scale
+      coef0: 0.0
+      C: 1.0
+      epsilon: 0.1
+      shrinking: true
+      tol: 0.001
+      max_iter: 1000
+    random_forest:
+      n_estimators: 300
+      criterion: squared_error
+      max_depth:
+      min_samples_split: 2
+      min_samples_leaf: 1
+      min_weight_fraction_leaf: 0.0
+      max_features: 1.0
+      max_leaf_nodes:
+      min_impurity_decrease: 0.0
+      bootstrap: true
+      oob_score: false
+      n_jobs: 1
+      random_state: 42
+    xgboost:
+      objective: reg:squarederror
+      n_estimators: 500
+      learning_rate: 0.05
+      max_depth: 6
+      min_child_weight: 1.0
+      subsample: 1.0
+      colsample_bytree: 1.0
+      reg_alpha: 0.0
+      reg_lambda: 1.0
+      gamma: 0.0
+      n_jobs: 1
+      random_state: 42
+      tree_method: auto
+
+extension:
+  name: null # null or one name from the registered extension names
+  registry:
+    interval_weighted_loss:
+      targets:
+        - target: NOx
+          intervals:
+            - upper: 25.0
+              weight: 1.0
+            - lower: 25.0
+              upper: 35.0
+              weight: 2.0
+            - lower: 35.0
+              weight: 1.0
+
+    gaussian_weighted_loss:
+      targets:
+        - target: NOx
+          threshold: 30.0
+          bandwidth: 5.0
+
+    bayesian_uncertainty:
+      mc_samples: 50
+
+    quantile_regression:
+      quantiles: [0.005, 0.05, 0.25, 0.5, 0.75, 0.95, 0.995]
+
+    ensemble_uncertainty:
+      ensemble_size: 10
+      seed_stride: 1000
+      train_ratio: 0.9

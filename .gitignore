@@ -1,0 +1,28 @@
+# Python bytecode and caches
+__pycache__/
+
+# IDE/editor files
+.vscode/
+
+# Project-generated caches and artifacts
+cache/
+outputs/
+test_outputs/
+
+# Data files
+data/
+
+# Project documents
+others/
+AGENTS.md
+CLAUDE.md
+keys.cfg
+
+# Visualization platform dependencies and artifacts
+gas_visualization/.npm-cache/
+gas_visualization/node_modules/
+gas_visualization/logs/
+gas_visualization/dist/
+gas_visualization/dist-electron/
+gas_visualization/user-settings.json
+gas_visualization_reference/

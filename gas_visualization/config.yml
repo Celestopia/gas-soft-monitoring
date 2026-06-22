@@ -1,0 +1,35 @@
+app:
+  name: 烟气数据可视化平台
+  default_page: dashboard
+data:
+  root_dir: ../outputs
+  gap_break_seconds: 30
+  days_per_chunk: 5
+  default_split: test
+ui:
+  layout_ratio:
+    - 280
+    - 1
+    - 360
+  default_show_actual: true
+  default_show_predicted: true
+  default_show_threshold: true
+  default_show_interval: true
+  default_show_quantiles: false
+  default_show_std: false
+  theme: green-light
+realtime:
+  playback_interval_ms: 1000
+  stats_window_seconds_default: 60
+  stats_window_seconds_min: 5
+  stats_window_seconds_max: 600
+  chart_window_seconds_default: 300
+defaults:
+  boiler_id: boiler_01
+  run_name: ""
+  fold: 1
+  variable: NOx
+paths:
+  logs_dir: ./logs
+  progress_file: ./PROGRESS.md
+  project_file: ./PROJECT.md

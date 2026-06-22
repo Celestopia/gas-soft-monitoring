@@ -1,0 +1,5 @@
+boilers:
+  - boiler_id: boiler_01
+    boiler_name: 1号锅炉
+    output_dirs:
+      - ../outputs
